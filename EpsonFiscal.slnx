@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="EpsonFiscal.Tests/EpsonFiscal.Tests.csproj" />
+  <Project Path="EpsonFiscal/EpsonFiscal.csproj" />
+</Solution>
