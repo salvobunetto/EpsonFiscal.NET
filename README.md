@@ -174,13 +174,7 @@ The project uses xUnit v3 and includes:
 
 • No business logic inside the printer layer
 
-• Clean separation between:
-
-    • XML generation
-
-    • HTTP transport
-
-    • Response parsing
+• Clean separation between: XML generation, HTTP transport, Response parsing
 
 • Easy to integrate in existing POS or ERP systems
 
