@@ -7,7 +7,12 @@ This project provides a clean, strongly-typed, and testable API to build **fisca
 
 > ⚠️ **Disclaimer**  
 > This project is **not affiliated with, endorsed by, or supported by Epson**.  
-> EPSON, ePOS-Print and ePOS-Fiscal are trademarks of **Seiko Epson Corporation**.
+> EPSON, ePOS-Print and ePOS-Fiscal are trademarks of **Seiko Epson Corporation**.  
+>  
+> This software is provided **"as is"**, without warranty of any kind, express or implied.  
+> The authors and contributors assume **no responsibility or liability** for any damages, losses, malfunctions, fiscal issues, penalties, or legal consequences arising from the use, misuse, or incorrect integration of this code, including but not limited to issues caused by hardware failures, firmware differences, configuration errors, or incorrect fiscal workflows.  
+>  
+> The responsibility for validating compliance with local fiscal regulations, ensuring correct printer configuration, and verifying the correctness of fiscal operations **rests entirely with the user or integrator** of this software.
 
 ---
 
