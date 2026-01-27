@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/Elementi di soluzione/">
+    <File Path="LICENSE.txt" />
+    <File Path="README.md" />
+  </Folder>
   <Project Path="EpsonFiscal.Tests/EpsonFiscal.Tests.csproj" />
   <Project Path="EpsonFiscal/EpsonFiscal.csproj" />
 </Solution>
