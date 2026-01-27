@@ -81,8 +81,8 @@ var xml = EpsonFiscalApi.Sale()
 ```
 The printer will automatically manage:
 
-• DIFFERENZA (insufficient payment)
-• RESTO (change)
+- DIFFERENZA (insufficient payment)
+- RESTO (change)
 
 ### 4️⃣ Commercial Refund document (Reso)
 ```
@@ -160,23 +160,17 @@ dotnet test
 ```
 The project uses xUnit v3 and includes:
 
-• XML generation tests
-
-• Escaping validation
-
-• Payment type / index validation
-
-• Refund / Void / DirectIO coverage
+- XML generation tests
+- Escaping validation
+- Payment type / index validation
+- Refund / Void / DirectIO coverage
 
 ## 🧩 Design principles
 
-• No dependency on EF Core, WPF, ASP.NET, or databases
-
-• No business logic inside the printer layer
-
-• Clean separation between: XML generation, HTTP transport, Response parsing
-
-• Easy to integrate in existing POS or ERP systems
+- No dependency on EF Core, WPF, ASP.NET, or databases
+- No business logic inside the printer layer
+- Clean separation between: XML generation, HTTP transport, Response parsing
+- Easy to integrate in existing POS or ERP systems
 
 ## 📜 License
 
