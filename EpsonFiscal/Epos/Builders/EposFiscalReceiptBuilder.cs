@@ -1,15 +1,14 @@
-﻿// src/EpsonFiscal.Epos/EposFiscalReceiptBuilder.cs
-using System.Globalization;
+﻿using System.Globalization;
 using System.Xml;
 using EpsonFiscal.Epos.Internal;
 using EpsonFiscal.Epos.Models;
 
-namespace EpsonFiscal.Epos;
+namespace EpsonFiscal.Epos.Builders;
 
 /// <summary>
-/// Builder ePOS-Fiscal per documenti fiscali (printerFiscalReceipt).
-/// Include: Sale (scontrino), Commercial Refund (reso), Commercial Void (annullo - manuale) e helper DirectIO payload (void automatico 1078 è in EposDirectIoBuilder/Helpers).
-/// Usa XmlWriter per evitare XML rotto (escaping + cultura).
+/// Builder ePOS-Fiscal for fiscal documents (printerFiscalReceipt).
+/// Include: Sale (scontrino), Commercial Refund (reso), Commercial Void (annullo - manuale)
+/// Use XmlWriter to avoid broken XML.
 /// </summary>
 public sealed class EposFiscalReceiptBuilder
 {

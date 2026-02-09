@@ -1,5 +1,4 @@
-﻿// src/EpsonFiscal.Epos/EposHttpClient.cs
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Text;
 using EpsonFiscal.Abstractions;
 
@@ -22,7 +21,6 @@ public sealed class EposHttpClient : IEposProtocolClient
         using var resp = await _http.PostAsync(endpoint, content, ct).ConfigureAwait(false);
         var body = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
 
-        // Epson spesso ritorna 200 con success=false: non facciamo EnsureSuccessStatusCode().
         return body;
     }
 }

@@ -1,5 +1,4 @@
-﻿// src/EpsonFiscal.Epos/Internal/EposSoapEnvelope.cs
-using System.Text;
+﻿using System.Text;
 using System.Xml;
 
 namespace EpsonFiscal.Epos.Internal;

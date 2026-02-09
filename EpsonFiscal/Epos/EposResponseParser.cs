@@ -1,5 +1,4 @@
-﻿// src/EpsonFiscal.Epos/EposResponseParser.cs
-using System.Globalization;
+﻿using System.Globalization;
 using System.Xml;
 using EpsonFiscal.Abstractions;
 
@@ -13,7 +12,7 @@ public static class EposResponseParser
 
         try
         {
-            var doc = new XmlDocument { PreserveWhitespace = true };
+            var doc = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
             doc.LoadXml(responseXml);
 
             var nsmgr = new XmlNamespaceManager(doc.NameTable);
@@ -60,7 +59,7 @@ public static class EposResponseParser
 
     public static string? GetResponseData(string responseXml)
     {
-        var doc = new XmlDocument();
+        var doc = new XmlDocument() { XmlResolver = null };
         doc.LoadXml(responseXml);
 
         var nsmgr = new XmlNamespaceManager(doc.NameTable);

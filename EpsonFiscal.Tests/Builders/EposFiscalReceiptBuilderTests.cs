@@ -1,12 +1,12 @@
-﻿using EpsonFiscal.Epos;
+﻿using EpsonFiscal.Epos.Builders;
 using Xunit;
 
-namespace EpsonFiscal.Tests;
+namespace EpsonFiscal.Tests.Builders;
 
 public class EposFiscalReceiptBuilderTests
 {
     [Fact]
-    public void Builder_ShouldGenerate_SoapEnvelopeAndFiscalReceipt()
+    public void Builder_ShouldGenerate_SoapEnvelopeAndFiscalReceipt_AndEscape()
     {
         var xml = EposFiscalReceiptBuilder
             .Begin()
@@ -21,8 +21,19 @@ public class EposFiscalReceiptBuilderTests
         Assert.Contains("printRecItem", xml);
         Assert.Contains("printRecTotal", xml);
 
-        // XmlWriter deve escapare correttamente &
-        Assert.Contains("A&amp;B", xml);
+        Assert.Contains("A&amp;B", xml); // escaping
+    }
+
+    [Fact]
+    public void Builder_ShouldConvertEuroToCents_ForPayment()
+    {
+        var xml = EposFiscalReceiptBuilder
+            .Begin()
+            .AddItem("TEST", 12.30m)
+            .AddCashPayment(12.30m, index: 0)
+            .End();
+
+        Assert.Contains("payment=\"1230\"", xml);
     }
 
     [Fact]
@@ -34,7 +45,7 @@ public class EposFiscalReceiptBuilderTests
             .AddCashPayment(10.00m, index: 0)
             .End();
 
-        Assert.Contains("paymentType=\"0\"", xml); // Cash
+        Assert.Contains("paymentType=\"0\"", xml);
         Assert.Contains("index=\"0\"", xml);
     }
 
@@ -47,12 +58,12 @@ public class EposFiscalReceiptBuilderTests
             .AddCardPayment(20.00m, index: 1)
             .End();
 
-        Assert.Contains("paymentType=\"2\"", xml); // Credit/Credit card
+        Assert.Contains("paymentType=\"2\"", xml);
         Assert.Contains("index=\"1\"", xml);
     }
 
     [Fact]
-    public void Builder_ShouldGenerate_TicketPayment()
+    public void Builder_ShouldGenerate_TicketPayment_WithCorrectPaymentTypeAndIndex()
     {
         var xml = EposFiscalReceiptBuilder
             .Begin()
@@ -60,21 +71,21 @@ public class EposFiscalReceiptBuilderTests
             .AddTicketPayment(5.00m, index: 1)
             .End();
 
-        Assert.Contains("paymentType=\"3\"", xml); // Ticket
+        Assert.Contains("paymentType=\"3\"", xml);
         Assert.Contains("index=\"1\"", xml);
     }
 
     [Fact]
-    public void Builder_ShouldConvertEuroToCents_ForPayment()
+    public void Builder_ShouldAllow_MultiplePayments()
     {
-        // 12.30€ => 1230 cent
         var xml = EposFiscalReceiptBuilder
             .Begin()
-            .AddItem("TEST", 12.30m)
-            .AddCashPayment(12.30m, index: 0)
+            .AddItem("TEST", 30.00m)
+            .AddCardPayment(20.00m, index: 1)
+            .AddTicketPayment(10.00m, index: 1)
             .End();
 
-        Assert.Contains("payment=\"1230\"", xml);
+        Assert.True(CountOccurrences(xml, "printRecTotal") >= 2);
     }
 
     [Fact]
@@ -85,7 +96,20 @@ public class EposFiscalReceiptBuilderTests
             EposFiscalReceiptBuilder
                 .Begin()
                 .AddItem("TEST", 1.00m)
-                .AddCashPayment(1.00m, index: 6) // cash valid: 0..5
+                .AddCashPayment(1.00m, index: 6) // 0..5
+                .End();
+        });
+    }
+
+    [Fact]
+    public void Builder_ShouldThrow_WhenCardIndexOutOfRange()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            EposFiscalReceiptBuilder
+                .Begin()
+                .AddItem("TEST", 1.00m)
+                .AddCardPayment(1.00m, index: 0) // 1..10
                 .End();
         });
     }
@@ -98,8 +122,22 @@ public class EposFiscalReceiptBuilderTests
             EposFiscalReceiptBuilder
                 .Begin()
                 .AddItem("TEST", 1.00m)
-                .AddTicketPayment(1.00m, index: 0) // ticket valid: 1..10
+                .AddTicketPayment(1.00m, index: 0) // 1..10
                 .End();
         });
+    }
+
+    private static int CountOccurrences(string s, string token)
+    {
+        var count = 0;
+        var idx = 0;
+
+        while ((idx = s.IndexOf(token, idx, StringComparison.Ordinal)) >= 0)
+        {
+            count++;
+            idx += token.Length;
+        }
+
+        return count;
     }
 }

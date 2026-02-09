@@ -3,10 +3,10 @@ using System.Xml;
 using EpsonFiscal.Epos.Internal;
 using EpsonFiscal.Epos.Models;
 
-namespace EpsonFiscal.Epos;
+namespace EpsonFiscal.Epos.Builders;
 
 /// <summary>
-/// Builder ePOS per documento non fiscale (printerNonFiscal).
+/// Builder ePOS for documento non fiscale (printerNonFiscal).
 /// </summary>
 public sealed class EposNonFiscalDocumentBuilder
 {

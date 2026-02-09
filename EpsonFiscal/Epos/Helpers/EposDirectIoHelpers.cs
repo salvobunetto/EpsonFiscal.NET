@@ -1,8 +1,9 @@
-﻿using EpsonFiscal.Epos.Models;
+﻿using EpsonFiscal.Epos.Builders;
+using EpsonFiscal.Epos.Models;
 
-namespace EpsonFiscal.Epos;
+namespace EpsonFiscal.Epos.Helpers;
 
-public static class EposDirectIoHelpers
+internal static class EposDirectIoHelpers
 {
     /// <summary>
     /// Native command 1078: attempts automatic Commercial Void generation.

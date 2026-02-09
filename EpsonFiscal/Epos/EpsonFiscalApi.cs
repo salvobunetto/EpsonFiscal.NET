@@ -1,63 +1,84 @@
-﻿using EpsonFiscal.Epos.Models;
+﻿using EpsonFiscal.Abstractions;
+using EpsonFiscal.Epos.Builders;
+using EpsonFiscal.Epos.Flows;
+using EpsonFiscal.Epos.Helpers;
+using EpsonFiscal.Epos.Models;
+using EpsonFiscal.Epos.Validation;
+using EpsonFiscal.Interfaces.Refund;
+using EpsonFiscal.Interfaces.Sale;
 
 namespace EpsonFiscal.Epos;
 
-/// <summary>
-/// Unique Entrypoint for build ePOS-Fiscal Request (printerFiscalReceipt)
-/// and native commands (printerCommand/directIO).
-/// </summary>
 public static class EpsonFiscalApi
 {
-    // ----------------------------
-    // Fiscal receipts (printerFiscalReceipt)
-    // ----------------------------
+    // =========================
+    // FISCAL FLOWS
+    // =========================
 
-    /// <summary>Sale / commercial document.</summary>
-    public static EposFiscalReceiptBuilder Sale(int operatorId = 1)
-        => EposFiscalReceiptBuilder.Begin(operatorId);
+    public static ISaleStart Sale(int operatorId = 1)
+        => new SaleReceiptFlow(operatorId);
 
-    /// <summary>Commercial Refund Document (Reso) - RT only.</summary>
-    public static EposFiscalReceiptBuilder Refund(
-        ReferencedFiscalDocument reference,
-        int operatorId = 1,
-        ReferenceMessageFormat format = ReferenceMessageFormat.CompactPreferred,
-        bool includeBeginFiscalReceiptForConformity = true)
-        => EposFiscalReceiptBuilder.BeginCommercialRefund(
-            reference,
-            format,
-            operatorId,
-            includeBeginFiscalReceiptForConformity);
+    public static IRefundStart Refund(int operatorId = 1)
+        => new RefundReceiptFlow(operatorId);
 
-    /// <summary>Commercial Void Document (Annullamento) manuale - RT only.</summary>
     public static EposFiscalReceiptBuilder VoidManual(
         ReferencedFiscalDocument reference,
         int operatorId = 1,
         ReferenceMessageFormat format = ReferenceMessageFormat.CompactPreferred,
         bool includeBeginFiscalReceiptForConformity = true)
         => EposFiscalReceiptBuilder.BeginCommercialVoidManual(
-            reference,
-            format,
-            operatorId,
-            includeBeginFiscalReceiptForConformity);
+            reference, format, operatorId, includeBeginFiscalReceiptForConformity);
 
-    // ----------------------------
-    // DirectIO / Native commands (printerCommand)
-    // ----------------------------
+    // =========================
+    // VALIDATION / PARSING
+    // =========================
 
     /// <summary>
-    /// Automatic Commercial Void using DirectIO native command 1078 (RT only).
-    /// Returns a SOAP XML to be posted to /cgi-bin/fpmate.cgi.
+    /// Validates a generated SOAP XML request for fiscal receipts.
+    /// Throws an exception if the XML is not well-formed or violates basic ePOS-Fiscal rules.
     /// </summary>
-    public static string VoidAuto1078(
-        ReferencedFiscalDocument reference,
-        int operatorId,
-        int timeoutMs = 10000,
-        ReferenceMessageFormat format = ReferenceMessageFormat.CompactPreferred)
-        => EposCommercialVoidAutoBuilder.Build1078(reference, operatorId, timeoutMs, format);
+    public static void ValidateXml(string xml)
+        => EposFiscalXmlValidator.ValidateFiscalReceiptOrThrow(xml);
 
-    /// <summary>
-    /// Generic DirectIO builder for advanced use-cases.
-    /// </summary>
-    public static string DirectIo(int command, string data, int timeoutMs = 10000)
-        => EposDirectIoBuilder.Build(command, data, timeoutMs);
+    public static EpsonFiscalResult ParseResponse(string responseXml)
+        => EposResponseParser.Parse(responseXml);
+
+    // =========================
+    // STANDARD <printerCommand>
+    // =========================
+
+    public static class PrinterCommand
+    {
+        public static string DisplayText(int operatorId, string text)
+            => EposPrinterCommandHelper.DisplayText(operatorId, text);
+
+        public static string OpenDrawer(int operatorId)
+            => EposPrinterCommandHelper.OpenDrawer(operatorId);
+
+        public static string ClearText(int operatorId)
+            => EposPrinterCommandHelper.ClearText(operatorId);
+    }
+
+    // =========================
+    // FISCAL REPORT <printerFiscalReport>
+    // =========================
+
+    public static string ZReport(
+        int operatorId = 1,
+        int timeoutSeconds = 30,
+        string? displayText = null)
+        => EposFiscalReportHelper.ZReport(operatorId, timeoutSeconds, displayText);
+
+    // =========================
+    // DIRECT IO
+    // =========================
+
+    public static class DirectIo
+    {
+        public static string Raw(int command, string data, int timeoutMs = 10000)
+            => EposDirectIoBuilder.Build(command, data, timeoutMs);
+
+        public static string AutoVoid1078(int operatorId)
+            => EposDirectIoHelpers.BuildAutoVoid1078(operatorId);
+    }
 }

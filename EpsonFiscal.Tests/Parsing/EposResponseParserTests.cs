@@ -1,7 +1,7 @@
 ﻿using EpsonFiscal.Epos;
 using Xunit;
 
-namespace EpsonFiscal.Tests;
+namespace EpsonFiscal.Tests.Parsing;
 
 public class EposResponseParserTests
 {
@@ -36,5 +36,43 @@ public class EposResponseParserTests
         Assert.Equal(7, r.ZReportNumber);
         Assert.Equal(10.50m, r.TotalAmount);
         Assert.NotNull(r.FiscalDateTime);
+    }
+
+    [Fact]
+    public void Parse_ShouldHandle_SuccessFalse()
+    {
+        var xml =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>" +
+            "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">" +
+            "<soapenv:Body>" +
+            "<response success=\"false\" code=\"E1\" status=\"5\">" +
+            "<addInfo><lastCommand>74</lastCommand></addInfo>" +
+            "</response>" +
+            "</soapenv:Body>" +
+            "</soapenv:Envelope>";
+
+        var r = EposResponseParser.Parse(xml);
+
+        Assert.False(r.Success);
+        Assert.Equal(5, r.Status);
+        Assert.Equal("E1", r.Code);
+        Assert.Equal(74, r.LastCommand);
+    }
+
+    [Fact]
+    public void GetResponseData_ShouldRead_ResponseData()
+    {
+        var xml =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>" +
+            "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">" +
+            "<soapenv:Body>" +
+            "<response success=\"true\" code=\"\" status=\"2\">" +
+            "<addInfo><responseData>51</responseData></addInfo>" +
+            "</response>" +
+            "</soapenv:Body>" +
+            "</soapenv:Envelope>";
+
+        var data = EposResponseParser.GetResponseData(xml);
+        Assert.Equal("51", data);
     }
 }

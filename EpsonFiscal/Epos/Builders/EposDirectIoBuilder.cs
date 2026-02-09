@@ -1,8 +1,7 @@
-﻿// src/EpsonFiscal.Epos/EposDirectIoBuilder.cs
-using System.Globalization;
+﻿using System.Globalization;
 using EpsonFiscal.Epos.Internal;
 
-namespace EpsonFiscal.Epos;
+namespace EpsonFiscal.Epos.Builders;
 
 public static class EposDirectIoBuilder
 {

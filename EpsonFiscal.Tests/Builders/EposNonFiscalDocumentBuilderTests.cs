@@ -1,8 +1,8 @@
-﻿using EpsonFiscal.Epos;
+﻿using EpsonFiscal.Epos.Builders;
 using EpsonFiscal.Epos.Models;
 using Xunit;
 
-namespace EpsonFiscal.Tests;
+namespace EpsonFiscal.Tests.Builders;
 
 public class EposNonFiscalDocumentBuilderTests
 {
