@@ -15,6 +15,23 @@ public static class EpsonFiscalApi
     // FISCAL FLOWS
     // =========================
 
+    void Main()
+    {
+        var endpoint = new EpsonEndpoint("192.168.1.61", 80).BuildFpmateUri();
+
+        var xml = Sale().AddItem("test", 100).AddCashPayment(100).End;
+
+        using var httpClient = new HttpClient
+        {
+            Timeout = TimeSpan.FromSeconds(10)
+        };
+
+        
+        var client = new EposHttpClient(httpClient);
+
+        client.PostAsync(endpoint, xml);
+    }
+
     public static ISaleStart Sale(int operatorId = 1)
         => new SaleReceiptFlow(operatorId);
 
