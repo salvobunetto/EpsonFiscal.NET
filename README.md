@@ -16,25 +16,26 @@ This project provides a clean, strongly-typed, and testable API to build **fisca
 
 ---
 
-## ✨ Features
+## Features
 
-- ✔️ ePOS-Fiscal XML generation (SOAP)
-- ✔️ Fiscal receipts (`printerFiscalReceipt`)
-- ✔️ Commercial Refund documents (Reso)
-- ✔️ Commercial Void documents (Annullamento)
-- ✔️ Automatic Void via DirectIO (native command 1078)
-- ✔️ Non-fiscal documents (`printerNonFiscal`)
-- ✔️ Cash, Card, Ticket payments (including partial payments)
-- ✔️ Proper handling of payment types and indexes (per EPSON documentation)
-- ✔️ Automatic XML escaping and culture-safe formatting
-- ✔️ HTTP transport abstraction
-- ✔️ Strongly typed response parsing
-- ✔️ Unit tested (xUnit v3)
-- ✔️ Ready for POS / ERP / backend services
+- ePOS-Fiscal XML generation (SOAP)
+- Fiscal receipts (`printerFiscalReceipt`)
+- Commercial Refund documents (Reso)
+- Commercial Void documents (Annullamento)
+- Automatic Void via DirectIO (native command 1078)
+- Non-fiscal commands (`printerCommand`)
+- Z Report (`printerFiscalReport`)
+- Cash, Card, Ticket payments (including partial and mixed payments)
+- Proper handling of payment types and indexes (per EPSON documentation)
+- Automatic XML escaping and culture-safe formatting
+- Simple preconfigured HTTP client
+- Strongly typed response parsing
+- Unit tested core logic (xUnit v3)
+- Ready for POS / ERP / backend services
 
 ---
 
-## 🚀 Installation
+## Installation
 
 Currently available as source.  
 NuGet package will be published after the first stable release.
@@ -42,25 +43,21 @@ NuGet package will be published after the first stable release.
 Clone the repository:
 
 ```bash
-git clone https://github.com/<your-org-or-user>/EpsonFiscal.Net.git
+git clone https://github.com/salvobunetto/EpsonFiscal.Net.git
 ```
-## 🔧 Basic usage
-### 1️⃣ Create the endpoint and HTTP client
+
+## Basic usage
+### Create the client
 ```
-using EpsonFiscal.Abstractions;
 using EpsonFiscal.Epos;
 
-var endpoint = new EpsonEndpoint("192.168.1.50", 80)
-    .BuildFpmateUri(timeoutMs: 500);
-
-using var httpClient = new HttpClient
-{
-    Timeout = TimeSpan.FromSeconds(10)
-};
-
-var client = new EposHttpClient(httpClient);
+var client = new EpsonFiscalClient(
+    ip: "192.168.1.50",
+    port: 80,
+    timeoutSeconds: 10);
 ```
-### 2️⃣ Fiscal receipt – Cash payment
+
+### Fiscal receipt – Cash payment
 ```
 using EpsonFiscal.Epos;
 
@@ -69,27 +66,27 @@ var xml = EpsonFiscalApi.Sale()
     .AddCashPayment(10.00m, index: 0)
     .End();
 
-var responseXml = await client.PostAsync(endpoint, xml);
-var result = EposResponseParser.Parse(responseXml);
+var result = await client.SendAsync(xml);
 
 Console.WriteLine(result.FiscalReceiptNumber);
-
 ```
-### 3️⃣ Mixed payments (Card + Ticket)
+
+### Mixed payments (Card + Ticket)
 ```
 var xml = EpsonFiscalApi.Sale()
     .AddItem("PRODUCT B", 30.00m)
     .AddCardPayment(20.00m, index: 1)
     .AddTicketPayment(10.00m, index: 1)
     .End();
-
 ```
+
 The printer will automatically manage:
 
 - DIFFERENZA (insufficient payment)
+
 - RESTO (change)
 
-### 4️⃣ Commercial Refund document (Reso)
+### Commercial Refund document (Reso)
 ```
 using EpsonFiscal.Epos.Models;
 
@@ -100,53 +97,49 @@ var reference = new ReferencedFiscalDocument(
     FiscalSerialNumber: "99MEY123456"
 );
 
-var xml = EpsonFiscalApi.Refund(reference)
-    .AddItem("PRODUCT A", 10.00m)
-    .AddCashPayment(10.00m)
+var xml = EpsonFiscalApi.Refund(operatorId: 1)
+    .AddHeader("Document Title") // Optional
+    .AddDocumentReference(reference)
+    .AddRefundItem("PRODUCT A", 10.00m)
+    .AddCashRefund(10.00m)
     .End();
-
 ```
+
 Generates a Commercial Refund Document using
 printRecMessage type 4 (REFUND ...) as required by EPSON RT printers.
 
-### 5️⃣ Commercial Void document – manual
+### Commercial Void document – manual
 ```
-var xml = EpsonFiscalApi.VoidManual(reference)
-    .End();
+var xml = EpsonFiscalApi.VoidManual(
+    reference,
+    operatorId: 1);
+```
 
-```
 Uses printRecMessage type 4 (VOID ...).
 If the referenced document exists in the EJ, the printer may automatically print and close the void document.
 
-### 6️⃣ Commercial Void document – automatic (DirectIO 1078)
+### Commercial Void document – automatic (DirectIO 1078)
 ```
-var xml = EpsonFiscalApi.VoidAuto1078(
-    reference,
-    operatorId: 1,
-    timeoutMs: 10000
-);
+var xml = EpsonFiscalApi.DirectIo.AutoVoid1078(operatorId: 1);
 
-await client.PostAsync(endpoint, xml);
-
+await client.SendRawAsync(xml);
 ```
 
 Uses native DirectIO command 1078.
 If the referenced document is found in the EJ, the printer automatically generates and closes the void document.
 
-### 7️⃣ Non-fiscal document
+### Non-fiscal commands
 ```
-using EpsonFiscal.Epos.Models;
+var display = EpsonFiscalApi.PrinterCommand.DisplayText(1, "TOTAL 12.00");
+var drawer  = EpsonFiscalApi.PrinterCommand.OpenDrawer(1);
+var clear   = EpsonFiscalApi.PrinterCommand.ClearText(1);
 
-var xml = EposNonFiscalDocumentBuilder
-    .Begin()
-    .AddText("Thank you for your purchase", FontType.Bold)
-    .AddQrCode("https://example.com")
-    .End();
-
-await client.PostAsync(endpoint, xml);
+await client.SendRawAsync(display);
+await client.SendRawAsync(drawer);
+await client.SendRawAsync(clear);
 ```
 
-## 💳 Supported payment types
+### Supported payment types
 
 | Payment          | paymentType | index range |
 | ---------------- | ----------- | ----------- |
@@ -157,7 +150,7 @@ await client.PostAsync(endpoint, xml);
 
 All values are aligned with EPSON ePOS-Fiscal documentation.
 
-## 🧪 Tests
+## Tests
 
 Run all tests from the repository root:
 ```
@@ -170,24 +163,24 @@ The project uses xUnit v3 and includes:
 - Payment type / index validation
 - Refund / Void / DirectIO coverage
 
-## 🧩 Design principles
+## Design principles
 
 - No dependency on EF Core, WPF, ASP.NET, or databases
 - No business logic inside the printer layer
 - Clean separation between: XML generation, HTTP transport, Response parsing
 - Easy to integrate in existing POS or ERP systems
 
-## 📜 License
+## License
 
 MIT License.
 See the LICENSE file for details.
 
-## 🙌 Contributions
+## Contributions
 
 Contributions, issues, and pull requests are welcome.
 
 If you plan to extend support to other EPSON models or additional ePOS commands, feel free to open a discussion or PR.
 
-## 🔒 Legal note
+## Legal note
 This library implements a protocol documented by EPSON.
 It does not include any proprietary Epson SDK or binary component.
