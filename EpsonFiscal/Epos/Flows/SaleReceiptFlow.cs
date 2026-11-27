@@ -123,14 +123,14 @@ internal sealed class SaleReceiptFlow :
 
     private SaleReceiptFlow AddTotal(string description, PaymentType paymentType, decimal amountEuro, int index)
     {
-        var cents = ToCents(amountEuro);
+        var payment = FormatPayment(amountEuro);
 
         _steps.Add(xw =>
         {
             xw.WriteStartElement("printRecTotal");
             xw.WriteAttributeString("operator", _operatorId.ToString(CultureInfo.InvariantCulture));
             xw.WriteAttributeString("description", description);
-            xw.WriteAttributeString("payment", cents.ToString(CultureInfo.InvariantCulture));
+            xw.WriteAttributeString("payment", payment);
             xw.WriteAttributeString("paymentType", ((int)paymentType).ToString(CultureInfo.InvariantCulture));
             xw.WriteAttributeString("index", index.ToString(CultureInfo.InvariantCulture));
             xw.WriteAttributeString("justification", "1");
@@ -261,8 +261,12 @@ internal sealed class SaleReceiptFlow :
             throw new InvalidOperationException("Extras are available only after calling WithExtras().");
     }
 
-    private static int ToCents(decimal euro)
-        => (int)Math.Round(euro * 100m, 0, MidpointRounding.AwayFromZero);
+    private static string FormatPayment(decimal euro)
+    {
+        if (euro < 0m || euro > 9999999.99m || decimal.Round(euro, 2) != euro)
+            throw new ArgumentOutOfRangeException(nameof(euro), "Payment must be a non-negative euro amount with at most two decimals.");
+        return euro.ToString("0.00", CultureInfo.InvariantCulture);
+    }
 
     #endregion
 }

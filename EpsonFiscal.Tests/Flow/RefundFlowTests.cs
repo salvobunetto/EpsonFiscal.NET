@@ -192,7 +192,7 @@ public class RefundFlowTests
     }
 
     [Fact]
-    public void RefundFlow_ShouldConvertEuroToCents_ForRefundPayment()
+    public void RefundFlow_ShouldSerializeEuros_ForRefundPayment()
     {
         var reference = CreateReference();
 
@@ -202,8 +202,8 @@ public class RefundFlowTests
             .AddCashRefund(12.30m, index: 0)
             .End();
 
-        // 12.30€ -> 1230 cents
-        Assert.Contains("payment=\"1230\"", xml);
+        // 12.30 euros
+        Assert.Contains("payment=\"12.30\"", xml);
     }
 
     [Fact]

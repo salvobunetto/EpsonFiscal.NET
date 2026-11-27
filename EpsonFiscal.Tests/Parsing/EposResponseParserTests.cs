@@ -17,9 +17,9 @@ public class EposResponseParserTests
             "<lastCommand>74</lastCommand>" +
             "<printerStatus>20110</printerStatus>" +
             "<fiscalReceiptNumber>123</fiscalReceiptNumber>" +
-            "<fiscalReceiptAmount>1050</fiscalReceiptAmount>" +
+            "<fiscalReceiptAmount>10,50</fiscalReceiptAmount>" +
             "<fiscalReceiptDate>26/1/2026</fiscalReceiptDate>" +
-            "<fiscalReceiptTime>12:34:56</fiscalReceiptTime>" +
+            "<fiscalReceiptTime>12:34</fiscalReceiptTime>" +
             "<zRepNumber>7</zRepNumber>" +
             "</addInfo>" +
             "</response>" +

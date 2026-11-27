@@ -23,7 +23,7 @@ public class SaleFlowTests
 
         Assert.Contains("paymentType=\"0\"", xml); // Cash
         Assert.Contains("index=\"0\"", xml);
-        Assert.Contains("payment=\"100\"", xml); // 1.00 -> 100 cent
+        Assert.Contains("payment=\"1.00\"", xml); // euros
     }
 
     [Fact]
@@ -106,6 +106,26 @@ public class SaleFlowTests
         Assert.Contains("code=\"1234567890123\"", xml);
 
         Assert.Contains("endFiscalReceipt", xml);
+    }
+
+    [Theory]
+    [InlineData(1, "150.00")]
+    [InlineData(3, "450.00")]
+    public void Sale_UsesEuroPaymentsAndUtf8(int quantity, string expectedPayment)
+    {
+        var xml = EpsonFiscalApi.Sale()
+            .AddItem("PRODUCT A", 150m, quantity: quantity)
+            .AddCashPayment(150m * quantity)
+            .End();
+        Assert.Contains("encoding=\"utf-8\"", xml);
+        var document = System.Xml.Linq.XDocument.Load(new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml)));
+        var item = document.Descendants("printRecItem").Single();
+        Assert.Equal("PRODUCT A", (string?)item.Attribute("description"));
+        Assert.Equal("150", (string?)item.Attribute("unitPrice"));
+        Assert.Equal(quantity.ToString(System.Globalization.CultureInfo.InvariantCulture), (string?)item.Attribute("quantity"));
+        var total = document.Descendants("printRecTotal").Single();
+        Assert.Equal(expectedPayment, (string?)total.Attribute("payment"));
+        Assert.Equal("0", (string?)total.Attribute("paymentType"));
     }
 
     private static int CountOccurrences(string haystack, string needle)

@@ -105,7 +105,7 @@ public sealed class EposFiscalReceiptBuilder
     /// Epson printRecTotal:
     /// - paymentType: 0 Cash, 1 Cheque, 2 Credit/Card, 3 Ticket
     /// - index: Cash 0..5, Credit 0, CreditCard 1..10, Ticket 1..10 (per guida Epson)
-    /// - payment: amount in cents (commonly)
+    /// - payment: amount in euros with a decimal separator
     /// </summary>
     public EposFiscalReceiptBuilder AddTotal(
         string description,
@@ -115,14 +115,14 @@ public sealed class EposFiscalReceiptBuilder
         int? operatorId = null)
     {
         var op = operatorId ?? _operatorId;
-        var cents = ToCents(paymentAmountEuro);
+        var payment = FormatPayment(paymentAmountEuro);
 
         _steps.Add(xw =>
         {
             xw.WriteStartElement("printRecTotal");
             xw.WriteAttributeString("operator", op.ToString(CultureInfo.InvariantCulture));
             xw.WriteAttributeString("description", description);
-            xw.WriteAttributeString("payment", cents.ToString(CultureInfo.InvariantCulture));
+            xw.WriteAttributeString("payment", payment);
             xw.WriteAttributeString("paymentType", ((int)paymentType).ToString(CultureInfo.InvariantCulture));
             xw.WriteAttributeString("index", index.ToString(CultureInfo.InvariantCulture));
             xw.WriteAttributeString("justification", "1");
@@ -287,8 +287,12 @@ public sealed class EposFiscalReceiptBuilder
 
     #region Helpers
 
-    private static int ToCents(decimal euro)
-        => (int)Math.Round(euro * 100m, 0, MidpointRounding.AwayFromZero);
+    private static string FormatPayment(decimal euro)
+    {
+        if (euro < 0m || euro > 9999999.99m || decimal.Round(euro, 2) != euro)
+            throw new ArgumentOutOfRangeException(nameof(euro));
+        return euro.ToString("0.00", CultureInfo.InvariantCulture);
+    }
 
     private static string BuildRefundReferenceMessage(ReferencedFiscalDocument r, ReferenceMessageFormat format)
         => format switch

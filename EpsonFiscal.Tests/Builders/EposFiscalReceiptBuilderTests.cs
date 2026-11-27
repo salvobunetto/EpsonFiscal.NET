@@ -25,7 +25,7 @@ public class EposFiscalReceiptBuilderTests
     }
 
     [Fact]
-    public void Builder_ShouldConvertEuroToCents_ForPayment()
+    public void Builder_ShouldSerializeEuros_ForPayment()
     {
         var xml = EposFiscalReceiptBuilder
             .Begin()
@@ -33,7 +33,7 @@ public class EposFiscalReceiptBuilderTests
             .AddCashPayment(12.30m, index: 0)
             .End();
 
-        Assert.Contains("payment=\"1230\"", xml);
+        Assert.Contains("payment=\"12.30\"", xml);
     }
 
     [Fact]

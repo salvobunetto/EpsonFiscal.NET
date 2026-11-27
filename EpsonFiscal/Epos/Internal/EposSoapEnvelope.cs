@@ -10,12 +10,12 @@ internal static class EposSoapEnvelope
         var settings = new XmlWriterSettings
         {
             OmitXmlDeclaration = false,
-            Encoding = Encoding.UTF8,
+            Encoding = new UTF8Encoding(false),
             Indent = false
         };
 
-        var sb = new StringBuilder(4096);
-        using var xw = XmlWriter.Create(sb, settings);
+        using var stream = new MemoryStream(4096);
+        using var xw = XmlWriter.Create(stream, settings);
 
         xw.WriteStartDocument();
         xw.WriteStartElement("s", "Envelope", "http://schemas.xmlsoap.org/soap/envelope/");
@@ -28,6 +28,6 @@ internal static class EposSoapEnvelope
         xw.WriteEndDocument();
         xw.Flush();
 
-        return sb.ToString();
+        return Encoding.UTF8.GetString(stream.ToArray());
     }
 }

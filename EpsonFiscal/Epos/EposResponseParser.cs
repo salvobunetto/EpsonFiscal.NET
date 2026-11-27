@@ -40,7 +40,7 @@ public static class EposResponseParser
                 FiscalReceiptNumber = TryInt(X("//soapenv:Body/response/addInfo/fiscalReceiptNumber")),
                 ZReportNumber = TryInt(X("//soapenv:Body/response/addInfo/zRepNumber")),
 
-                TotalAmount = TryCentsToEuro(X("//soapenv:Body/response/addInfo/fiscalReceiptAmount")),
+                TotalAmount = TryEuro(X("//soapenv:Body/response/addInfo/fiscalReceiptAmount")),
 
                 FiscalDateTime = TryFiscalDateTime(
                     X("//soapenv:Body/response/addInfo/fiscalReceiptDate"),
@@ -72,12 +72,12 @@ public static class EposResponseParser
     private static int? TryInt(string? s)
         => int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : null;
 
-    private static decimal? TryCentsToEuro(string? s)
+    private static decimal? TryEuro(string? s)
     {
-        if (!decimal.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out var v))
+        if (!decimal.TryParse(s?.Replace(',', '.'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v))
             return null;
 
-        return v / 100m;
+        return v;
     }
 
     private static DateTime? TryFiscalDateTime(string? date, string? time)
@@ -89,7 +89,8 @@ public static class EposResponseParser
         var candidates = new[]
         {
             ("d/M/yyyy HH:mm:ss", $"{date} {time}"),
-            ("d/M/yyyy HHmmss", $"{date} {time}")
+            ("d/M/yyyy HHmmss", $"{date} {time}"),
+            ("d/M/yyyy HH:mm", $"{date} {time}")
         };
 
         foreach (var (fmt, value) in candidates)

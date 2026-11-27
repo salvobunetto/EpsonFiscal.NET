@@ -139,6 +139,10 @@ await client.SendRawAsync(drawer);
 await client.SendRawAsync(clear);
 ```
 
+### Amounts and encoding
+
+All monetary inputs to the API are in euros (`decimal`), not cents. For example, `AddCashPayment(150m)` generates `payment="150.00"`. The XML is encoded as UTF-8; `TotalAmount` is parsed in euros, accepting both decimal point and decimal comma in printer responses. No caller-side multiplication or division by 100 is needed.
+
 ### Supported payment types
 
 | Payment          | paymentType | index range |

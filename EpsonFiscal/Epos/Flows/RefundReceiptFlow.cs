@@ -177,14 +177,14 @@ internal sealed class RefundReceiptFlow :
 
     private RefundReceiptFlow AddTotal(string description, PaymentType paymentType, decimal amountEuro, int index)
     {
-        var cents = ToCents(amountEuro);
+        var payment = FormatPayment(amountEuro);
 
         _steps.Add(xw =>
         {
             xw.WriteStartElement("printRecTotal");
             xw.WriteAttributeString("operator", _operatorId.ToString(CultureInfo.InvariantCulture));
             xw.WriteAttributeString("description", description);
-            xw.WriteAttributeString("payment", cents.ToString(CultureInfo.InvariantCulture));
+            xw.WriteAttributeString("payment", payment);
             xw.WriteAttributeString("paymentType", ((int)paymentType).ToString(CultureInfo.InvariantCulture));
             xw.WriteAttributeString("index", index.ToString(CultureInfo.InvariantCulture));
             xw.WriteAttributeString("justification", "2");
@@ -249,8 +249,12 @@ internal sealed class RefundReceiptFlow :
             throw new InvalidOperationException("Flow has already ended.");
     }
 
-    private static int ToCents(decimal euro)
-        => (int)Math.Round(euro * 100m, 0, MidpointRounding.AwayFromZero);
+    private static string FormatPayment(decimal euro)
+    {
+        if (euro < 0m || euro > 9999999.99m || decimal.Round(euro, 2) != euro)
+            throw new ArgumentOutOfRangeException(nameof(euro));
+        return euro.ToString("0.00", CultureInfo.InvariantCulture);
+    }
 
     private static string BuildRefundType4Message(ReferencedFiscalDocument r, ReferenceMessageFormat format)
         => format switch

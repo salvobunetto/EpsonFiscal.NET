@@ -1,4 +1,6 @@
 ﻿using System.Xml;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace EpsonFiscal.Epos.Validation;
 
@@ -54,11 +56,10 @@ internal static class EposFiscalXmlValidator
             if (string.IsNullOrWhiteSpace(payment))
                 throw new InvalidOperationException("printRecTotal must contain 'payment' attribute.");
 
-            if (!int.TryParse(payment, out var cents))
-                throw new InvalidOperationException("printRecTotal 'payment' must be an integer (cents).");
-
-            if (cents < 0)
-                throw new InvalidOperationException("printRecTotal 'payment' cannot be negative.");
+            if (!Regex.IsMatch(payment, @"\A[0-9]+([.,][0-9]{1,2})?\z") ||
+                !decimal.TryParse(payment.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var euros) ||
+                euros > 9999999.99m)
+                throw new InvalidOperationException("printRecTotal 'payment' must be a valid euro amount.");
         }
     }
 
